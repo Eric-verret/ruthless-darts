@@ -25,7 +25,7 @@
         mode: choix(c.mode, ["x01", "cricket", "shanghai"], "x01"), depart: choix(c.depart, [301, 501, 701], 501),
         entree: choix(c.entree, ["simple", "double"], "simple"), sortie: choix(c.sortie, ["simple", "double"], "double"),
         legs: choix(c.legs, [1, 2, 3, 5], 1), cibles: choix(c.cibles, [0, 1, 2, 3], 2), tours: choix(c.tours, [7, 10, 15, 20], 7),
-        gorgees: c.gorgees !== false, alea: c.alea === true
+        gorgees: c.gorgees !== false, alea: c.alea === true, doux: c.doux === true
       };
     };
     const partie = g => {
@@ -156,7 +156,7 @@
   function demarrer(ids) {
     ids = ids.slice();
     if (D.cfg.alea) for (let i = ids.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [ids[i], ids[k]] = [ids[k], ids[i]]; }
-    D.jeu = { id: uid(), date: Date.now(), mode: D.cfg.mode, cfg: { ...D.cfg }, players: ids.map(id => ({ id, nom: joueur(id).nom, pen: !!joueur(id).pen })), darts: [] };
+    D.jeu = { id: uid(), date: Date.now(), mode: D.cfg.mode, cfg: { ...D.cfg, doux: true }, players: ids.map(id => ({ id, nom: joueur(id).nom, pen: !!joueur(id).pen })), darts: [] };
     sauver(); aller("jeu");
   }
   $("lancer").onclick = () => {
@@ -264,7 +264,7 @@
     /* revanche : mêmes réglages, le 2e joueur commence */
     const p = g.players.filter(q => joueur(q.id));
     if (!p.length) return aller("accueil");
-    D.jeu = { id: uid(), date: Date.now(), mode: g.mode, cfg: { ...g.cfg }, players: p.slice(1).concat(p[0]).map(q => ({ id: q.id, nom: joueur(q.id).nom, pen: !!joueur(q.id).pen })), darts: [] };
+    D.jeu = { id: uid(), date: Date.now(), mode: g.mode, cfg: { ...g.cfg, doux: true }, players: p.slice(1).concat(p[0]).map(q => ({ id: q.id, nom: joueur(q.id).nom, pen: !!joueur(q.id).pen })), darts: [] };
     sauver(); aller("jeu");
   });
 
@@ -382,7 +382,7 @@
       "<b>Bois</b> : bust 1. OUT 2, 5 ou 10 pour 1, 2 ou 3 fléchettes. Volée sous 20 points 2, de 20 à 39 points 1 (pas de cumul avec les OUT).",
       "<b>Distribue</b> : double 2, triple 3, petit bull 2, gros bull 5, 3 fléchettes pareilles 3, même score que le précédent 5, volée à 41 ou plus 1.",
       "<b>Combos</b> : doubles et triples dans le même numéro se multiplient (2 doubles 4, 2 triples 9, 3 triples 27).",
-      "<b>Finish à 41 ou moins</b> : plus rien à boire sur une volée basse. Un bust met 1 en cagnotte. Les OUT coûtent 1 gorgée au total, plus 1 en cagnotte par fléchette OUT.",
+      "<b>Finish à 41 ou moins</b> : plus rien à boire, dès que tu passes à 41, même en pleine volée. Une volée avec un OUT ou un bust met 1 en cagnotte, jamais plus.",
       "Celui qui ferme distribue 5 plus la cagnotte, le dernier finit son verre."], 1)
       + bloc("Cricket", ["15 à 20 et le bull, 3 marques pour fermer. Les marques en trop rapportent des points tant qu'un autre n'a pas fermé. Gagne celui qui a tout fermé avec au moins autant de points que les autres.",
         "<b>Bois</b> : aucune touche 2, une seule touche 1, OUT 2, 5 ou 10.",

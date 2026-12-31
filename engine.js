@@ -60,6 +60,21 @@
     return { bues, dist, cag, notes };
   }
 
+  /* Règles douces (parties créées avec cfg.doux) : dès qu'il reste 41 ou moins, même en pleine
+     volée, plus rien à boire. Une volée ratée met 1 en cagnotte, quel que soit le nombre d'OUT. */
+  function cout01Doux(darts, marque, bust, prec, finish, resteFin, horsZone) {
+    const zone = resteFin <= SEUIL_FINISH;
+    if (!zone) return cout01(darts, marque, bust, prec, false);
+    const c = cout01(darts, marque, false, bust ? null : prec, true);
+    if (darts.some(d => d.ring === "OUT")) c.notes.shift(); /* remplace le barème OUT */
+    c.cag = 0;
+    const o = coutOut(darts.slice(0, horsZone), false);
+    c.bues = o.bues; c.notes = o.notes.concat(c.notes);
+    if (bust || darts.slice(horsZone).some(d => d.ring === "OUT")) { c.cag = 1; c.notes.push("raté en finish : rien à boire, 1 en cagnotte"); }
+    if (!finish && !bust && marque > 40) { c.dist += 1; c.notes.push("41 points ou plus : distribue 1"); }
+    return c;
+  }
+
   function coutTouches(touches, outs, finish) {
     if (outs) return { bues: 0, cag: 0, notes: [] };
     if (touches === 0) return finish ? { bues: 0, cag: 1, notes: ["volée à blanc en finish : 1 en cagnotte"] }
@@ -176,7 +191,12 @@
         const finish = cfg.finish !== false && avant <= SEUIL_FINISH;
         v.bust = e.bust;
         v.score = e.bust ? 0 : avant - e.reste;
-        c = cout01(darts, v.score, e.bust, s.prec, finish);
+        if (cfg.doux && cfg.finish !== false) {
+          /* nombre de fléchettes lancées avant d'entrer dans la zone de finish */
+          let hors = 0;
+          while (hors < darts.length && volee01(j, darts.slice(0, hors), cfg).reste > SEUIL_FINISH) hors++;
+          c = cout01Doux(darts, v.score, e.bust, s.prec, finish, e.reste, hors);
+        } else c = cout01(darts, v.score, e.bust, s.prec, finish);
         if (!e.bust) { j.reste = e.reste; j.ouvert = e.ouvert; }
         v.reste = j.reste;
         if (e.gagne) v.sortie = avant;

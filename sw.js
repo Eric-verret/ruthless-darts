@@ -1,5 +1,5 @@
 /* Réseau d'abord pour recevoir les mises à jour, copie locale si hors ligne. */
-const C = "ruthless-1";
+const C = "ruthless-2";
 const F = ["./", "index.html", "engine.js", "app.js", "confidentialite.html", "manifest.webmanifest", "icon-192.png", "fonts/bebas.woff2", "fonts/barlow-500.woff2", "fonts/barlow-700.woff2"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(F))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("ruthless-") && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
