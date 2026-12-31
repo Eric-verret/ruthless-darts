@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ruthless Darts</title>
+<meta name="description" content="Compteur de fléchettes : 501, Cricket et Shanghai, avec statistiques.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#146149">
+<style>
+@font-face{font-family:Bebas;src:url(fonts/bebas.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;src:url(fonts/barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Barlow;src:url(fonts/barlow-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#f4efe3,#141617);--p2:light-dark(#e8e0cd,#202427);--ink:light-dark(#1a1815,#f0ebdf);--ink2:light-dark(#5d5749,#a8a295);--trait:light-dark(#c4baa3,#3a4145);--rouge:light-dark(#b8352c,#ef6f65);--vert:light-dark(#146149,#5cc09c);--or:light-dark(#8a6212,#e6bb62);--frouge:#b8352c;--fvert:#146149}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 Barlow,"Arial Narrow",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,.bebas{font-family:Bebas,Impact,sans-serif;font-weight:400;line-height:1;letter-spacing:.03em;margin:0}
+button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;touch-action:manipulation;min-height:44px}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:600px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+.vue{display:grid;gap:18px}
+.btn{border:2px solid var(--ink);border-radius:3px;padding:8px 14px;font-weight:700}
+.btn.v{background:var(--fvert);border-color:var(--fvert);color:#fff}.btn.r{color:var(--rouge);border-color:var(--rouge)}
+.go{background:var(--frouge);color:#fff;font:400 1.7rem/1 Bebas,Impact,sans-serif;letter-spacing:.06em;padding:16px;border-radius:3px;width:100%}
+.go:disabled{background:var(--p2);color:var(--ink2);cursor:default}
+.ligne{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ligne>.btn{flex:1}
+.note{color:var(--ink2);font-size:.95rem;margin:0}
+input[type=text]{width:100%;min-height:46px;background:var(--p2);border:1px solid var(--trait);border-radius:3px;padding:8px 12px;font-size:17px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--fvert);flex:none}
+label.coche{display:flex;gap:10px;align-items:center;min-height:44px}
+</style></head><body>
+<main>
+
+<style>
+.tete{display:flex;align-items:center;gap:14px}.tete svg{width:84px;height:84px;flex:none}.tete h1{font-size:2.9rem}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:2px solid var(--ink);border-radius:3px;overflow:hidden}
+.seg button{padding:6px 2px;font-weight:700;border-left:1px solid var(--trait)}.seg button:first-child{border-left:0}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.reg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}.reg>div{display:grid;gap:5px;align-content:start}.reg .l{grid-column:1/-1}.reg span{font-size:.95rem;color:var(--ink2)}
+.liste{list-style:none;margin:0;padding:0}.liste li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--trait);min-height:52px}
+.liste li>b{flex:1;font-size:1.15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ic{width:44px;display:grid;place-items:center;color:var(--ink2)}.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.poignee{touch-action:none;cursor:grab}.liste li.tire{background:var(--p2)}
+</style>
+<section class="vue" id="v-accueil">
+  <header class="tete"><svg viewBox="0 0 100 100" aria-hidden="true"><g id="board"></g></svg><h1>Ruthless Darts</h1></header>
+  <button class="btn v" id="reprendre" hidden>Reprendre la partie en cours</button>
+  <div class="seg" id="s-mode" role="group" aria-label="Jeu"><button data-v="x01">501</button><button data-v="cricket">Cricket</button><button data-v="shanghai">Shanghai</button></div>
+  <div class="ligne" style="justify-content:space-between"><h2 style="font-size:1.6rem">Joueurs</h2><button class="btn v" id="ajouter">+ Ajouter</button></div>
+  <div><ul class="liste" id="selection"></ul><p class="note" id="vide">Ajoute au moins 1 joueur pour commencer.</p>
+  <label class="coche"><input type="checkbox" id="alea">Ordre aléatoire</label></div>
+  <button class="go" id="lancer">Lancer la partie</button>
+  <div class="reg" id="reglages"></div>
+</section>
+
+<style>
+.barre{display:flex;align-items:center;justify-content:space-between;gap:8px}.barre h2{font-size:1.4rem}
+#v-jeu{gap:9px}
+.tab{border:2px solid var(--ink);border-radius:3px;overflow:hidden}
+.rg{display:grid;grid-template-columns:minmax(0,1fr) 4rem 3.2rem 3.2rem;gap:8px;align-items:center;padding:3px 10px;border-top:1px solid var(--trait)}
+.rg.sans{grid-template-columns:minmax(0,1fr) 5rem}.rg>:not(:first-child){text-align:right}
+.rg.h{background:var(--ink);color:var(--bg);font-size:.9rem;border:0}
+.rg .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rg .bebas{font-size:1.75rem}
+.rg small{color:var(--or);font-weight:700;font-size:.85rem}
+.rg.on{background:var(--fvert);color:#fff}.rg.on small{color:#ffe2a0}.bu{color:var(--rouge)}.di{color:var(--vert)}.rg.on .bu,.rg.on .di{color:#fff}
+.pot{display:flex;justify-content:space-between;padding:4px 10px;background:var(--p2);border-top:1px solid var(--trait)}.pot b{color:var(--or)}
+.gr{width:100%;border-collapse:collapse;border-top:2px solid var(--ink);text-align:center}.gr td,.gr th{padding:2px;border-top:1px solid var(--trait)}.gr td:first-child{text-align:left;padding-left:10px;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gr .c3{color:var(--vert);font-weight:700}.gr .mort{opacity:.45}
+.fl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fl div{background:var(--p2);border-radius:3px;height:42px;display:grid;place-items:center;font-size:1.35rem;font-weight:700}.fl .z{color:var(--ink2);font-size:1rem;font-weight:500}
+#msg{min-height:5.3em;font-size:1rem;line-height:1.3}#msg b.r{color:var(--rouge)}#msg b.v{color:var(--vert)}
+.pad{display:grid;gap:6px;user-select:none;-webkit-user-select:none}.pad>div{display:grid;gap:6px}
+.pad button{background:var(--p2);border:1px solid var(--trait);border-radius:3px;font-weight:700;font-size:1.15rem;padding:0}
+.pad button:active{background:var(--ink);color:var(--bg)}
+.c3x{grid-template-columns:repeat(3,1fr)}.c4x{grid-template-columns:repeat(4,1fr)}.c5x{grid-template-columns:repeat(5,1fr)}
+#mult [aria-pressed=true]{background:var(--ink);color:var(--bg)}#mult [data-m=D][aria-pressed=true]{background:var(--fvert);color:#fff}#mult [data-m=T][aria-pressed=true]{background:var(--frouge);color:#fff}
+.vis{text-align:center;font:400 1.5rem/1 Bebas,Impact,sans-serif}.gros button{min-height:72px}
+.fin{display:grid;gap:10px;background:var(--fvert);color:#fff;border-radius:3px;padding:18px}.fin h2{font-size:2.2rem}.fin .btn{border-color:#fff}.fin p{margin:0}
+</style>
+<section class="vue" id="v-jeu" hidden>
+  <div class="barre"><h2 id="j-titre"></h2><div class="ligne"><button class="btn" id="annuler">Annuler</button><button class="btn" id="quitter">Quitter</button></div></div>
+  <div class="tab"><div id="scores"></div><div id="grille"></div><div class="pot" id="pot"></div></div>
+  <div class="fin" id="fin" hidden></div>
+  <div class="fl" id="fl"></div>
+  <div id="msg" role="status"></div>
+  <div class="pad" id="pad"></div>
+</section>
+
+<style>
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--trait)}.st div{border-bottom:1px solid var(--trait);padding:10px 8px 10px 0}.st b{display:block;font:400 2rem/1 Bebas,Impact,sans-serif}.st span{font-size:.95rem;color:var(--ink2);line-height:1.15;display:block}
+.cl{display:grid;gap:4px;width:100%;text-align:left;padding:9px 0;border-bottom:1px solid var(--trait)}.cl span{display:flex;justify-content:space-between;gap:8px}.cl i{display:block;height:9px;background:var(--p2)}.cl i i{background:var(--fvert)}
+.pa{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--trait)}
+#v-stats h2,#v-histo h2,#v-joueurs h2,#v-plus h2{font-size:2.3rem}#v-stats h3,#v-plus h3{font-size:1.4rem}
+#tous .pen{border-color:var(--trait);color:var(--ink2);padding:4px 10px}#tous .pen[aria-pressed=true]{background:var(--frouge);border-color:var(--frouge);color:#fff}
+#courbe{width:100%;height:150px;display:block}
+</style>
+<section class="vue" id="v-joueurs" hidden><h2>Joueurs</h2><button class="btn v" id="nouveau">+ Nouveau joueur</button><ul class="liste" id="tous"></ul><p class="note">Pénalité : 1 gorgée de plus à chaque volée avec un OUT, un raté ou un bust, dès la partie suivante.</p></section>
+<section class="vue" id="v-stats" hidden><h2>Statistiques</h2><div class="seg" id="s-filtre" role="group" aria-label="Filtre"><button data-v="">Tout</button><button data-v="x01">501</button><button data-v="cricket">Cricket</button><button data-v="shanghai">Shanghai</button></div><div class="vue" id="stats"></div></section>
+<section class="vue" id="v-histo" hidden><h2>Historique</h2><div id="histo"></div></section>
+<section class="vue" id="v-plus" hidden><h2>Règles et données</h2><div id="regles"></div>
+  <h3>Tes données</h3>
+  <p class="note">Tout reste dans ce navigateur, sur cet appareil. Aucun compte, aucun traceur, rien n'est envoyé. Si tu effaces les données du navigateur, tout disparaît : pense à la sauvegarde.</p>
+  <div class="ligne"><button class="btn" id="exporter">Sauvegarder</button><button class="btn" id="importer">Restaurer</button></div>
+  <input type="file" id="fichier" accept=".json,application/json" hidden>
+  <button class="btn r" id="effacer">Tout effacer</button>
+  <p class="note"><a href="confidentialite.html" style="color:inherit" id="lienconf">Page de confidentialité</a></p>
+</section>
+</main>
+
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom);z-index:5}nav div{max-width:600px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{padding:6px 0;min-height:58px;font-size:.88rem;color:var(--ink2);display:grid;justify-items:center;gap:2px}nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav [aria-current=page]{color:var(--rouge);font-weight:700}
+dialog{border:2px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink);width:min(440px,calc(100vw - 32px));max-height:85vh;overflow:auto;padding:18px}dialog::backdrop{background:#000a}dialog h2{font-size:1.7rem;margin-bottom:12px}dialog form,dialog .corps{display:grid;gap:12px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--p2);padding:12px;margin:0;font:inherit;font-size:1rem;max-height:40vh;overflow:auto}
+a.btn{color:inherit;text-decoration:none;text-align:center;display:grid;place-items:center;min-height:44px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));margin:auto;max-width:440px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:3px;z-index:9}
+</style>
+<nav id="nav" aria-label="Navigation"><div>
+<button data-t="accueil"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>Début</button>
+<button data-t="joueurs"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg>Joueurs</button>
+<button data-t="stats"><svg viewBox="0 0 24 24"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg>Stats</button>
+<button data-t="histo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historique</button>
+<button data-t="plus"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></svg>Règles</button>
+</div></nav>
+<dialog id="dlg" aria-labelledby="dlg-t"><h2 id="dlg-t"></h2><div class="corps" id="dlg-c"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body></html>
